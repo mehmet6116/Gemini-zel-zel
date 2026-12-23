@@ -21,10 +21,13 @@ object ModelDownloader {
 
     fun isModelReady(context: Context): Boolean {
         val dir = getModelDir(context)
-        return dir.isDirectory &&
-            File(dir, "am").isDirectory &&
-            File(dir, "conf").isDirectory
+        return isModelRoot(dir)
     }
+
+    // Vosk modelleri iki düzende gelir: am/ + conf/ klasörlü ya da düz (final.mdl kökte)
+    private fun isModelRoot(dir: File): Boolean =
+        (File(dir, "am/final.mdl").isFile && File(dir, "conf").isDirectory) ||
+            (File(dir, "final.mdl").isFile && File(dir, "mfcc.conf").isFile)
 
     suspend fun downloadAndExtract(
         context: Context,
@@ -111,12 +114,9 @@ object ModelDownloader {
                 }
             }
 
-            val extractedRoot = when {
-                File(tmpDir, "am").isDirectory -> tmpDir
-                else -> tmpDir.listFiles()?.firstOrNull {
-                    it.isDirectory && File(it, "am").isDirectory && File(it, "conf").isDirectory
-                } ?: throw IOException("Arşiv içinde geçerli Vosk Türkçe model klasörü bulunamadı.")
-            }
+            val extractedRoot = tmpDir.walkTopDown().maxDepth(2)
+                .firstOrNull { it.isDirectory && isModelRoot(it) }
+                ?: throw IOException("Arşiv içinde geçerli Vosk Türkçe model klasörü bulunamadı.")
 
             if (targetDir.exists()) targetDir.deleteRecursively()
             if (!extractedRoot.renameTo(targetDir)) {
