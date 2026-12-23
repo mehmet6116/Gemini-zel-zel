@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Özel Gemini</string>
+    <string name="notif_channel_name">Asistan Dinleme Servisi</string>
+    <string name="notif_channel_desc">Özel uyandırma sözcüğünü çevrimdışı dinleyen arka plan servisi.</string>
+    <string name="action_stop">Durdur</string>
+    <string name="action_ask_now">Hemen Sor</string>
+    <string name="tab_assistant">Asistan</string>
+    <string name="tab_chat">Sohbet</string>
+    <string name="tab_settings">Ayarlar</string>
+</resources>

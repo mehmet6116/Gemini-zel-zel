@@ -1,0 +1,29 @@
+name: Android APK Olustur
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Derle
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon 2>&1 | tee build.log
+      - name: APK yayinla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "apk-${{ github.run_number }}" app/build/outputs/apk/debug/app-debug.apk --title "APK ${{ github.run_number }}"
+      - name: Hata kaydi yayinla
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "log-${{ github.run_number }}" build.log --prerelease --title "Hata kaydi ${{ github.run_number }}"
